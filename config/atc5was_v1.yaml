@@ -1,0 +1,480 @@
+#exp name, reference to create directory where results are stored
+exp_name: "atc5wasv1"
+n_cores: 16
+
+
+loading_config:
+    outf: 'data/note_preprocess.RData'
+    outf_mlpheno: 'data/mlpheno_preprocess.RData'
+    update_data: false
+    notes_from: 'postgres'
+    update_notes: false
+ 
+#wether to consider Drugs from tables/notes &
+#and drugs given during / before admission
+exposition_config:
+  drug_from: table #both / notes / table
+  drug_when: during #during / before
+
+#preprocing drugs from notes
+preprocessing_config:
+    #wether to assign as treatment at admission unlabelled treatment section
+    #before any discharged treatment section
+    propagate_tte: false
+    #keep ony med po
+    route_info: all
+    
+#level of aggregation for ICD-10 codes, phecode is 3 characters, concept is all characters
+phenotype_config:
+    #phecode or concept
+    icd_ter_of_interest: "phecode"
+
+#drug from tables
+presc_config:
+    #aggregation level
+    ter_of_interest: 'atc' 
+    #days interval from start of admission to consider exposition
+    expo_window:
+        - 0
+        - 2
+
+#bio from tables
+bio_config:
+    #days interval from start of admission to consider 
+    expo_window:
+        - -0.5
+        - 2
+    #maximum percentage of missing values allowed
+    max_percent_missing: 90
+    #time dependent cov subset
+    td_cov:
+        - A0029 
+#         - A0094 
+#         - A0174 
+#         - A0126 
+#         - A0210 
+#         - A0198 
+#         - A0286 
+#         - A0022 
+#         - A0145 
+#         - B4199 
+#         - A0003 
+#         - A0420 
+#         - A1661 
+#         - A1792 
+#         - A7334 
+#         - A1831 
+#         - A0155 
+#         - A0248 
+#         - A0150
+        
+#physio from tables
+physio_config:
+    #days interval from start of admission to consider 
+    expo_window:
+        - -0.5
+        - 2
+    #maximum percentage of missing values allowed
+    max_percent_missing: 90
+    #time dependent cov subset
+    td_cov:
+        - physio_2014846881 
+#         - physio_2014847683 
+#         - physio_2014848656 
+#         - physio_2014848157 
+#         - physio_2014847489 
+#         - physio_2014847825
+        
+#procedure from tables
+proc_config:
+    #days interval from start of admission to consider 
+    expo_window:
+        - 0
+        - 30
+
+#for drug from notes
+document_config:
+    #include if has dose or frequence
+    need_dose_freq: true
+    #what is considered a discharge summary
+    all_crh:
+        - "CRH-HOSPI"
+        - "CRH-S"
+        - "CRH-J"
+        - "CRH-CHIR"
+        - "CRH-LT-SOR"
+        - "CRH-ORTHO"
+        - "CRH-HEMATO"
+        - "CRH-PEDIA"
+        - "CRH-NEUROL"
+        - "CRH-NEONAT"
+        - "CRH-NEUROP"
+        - "CRH-EVOL"
+    #valid document type for admission of interest
+    included_document_types:
+        - "CRH-HOSPI"
+        - "CRH-S"
+        - "CRH-J"
+        - "CRH-LT-SOR"
+        - "CRH-HEMATO"
+        - "CRH-EVOL"
+        - "BMI"
+    #valid section types in these docuemnts
+    included_section_types:
+        - 'traitement_entree'
+        - 'antecedent'
+        - 'histoire'
+        - 'motif'
+        - 'mode_de_vie'
+        - 'examen_clinique'
+        
+    #wether to include emergency documents
+    include_crurge: false
+    #threshold above which a extraction is considered
+    positive_threshold: 0.5
+    #threshold below which a extraction is considered negated
+    negative_threshold: 1
+    #minimum occurrence of the drug in patient documents
+    min_drug_patient_occurence: 1
+    #DCI for AP, else ATC5
+    ter_of_interest: 'atc' 
+
+    #for documents before admission of interest
+    included_document_types_before:
+        - "CRH-HOSPI"
+        - "CRH-S"
+        - "CRH-J"
+        - "CRH-CHIR"
+        - "CRH-LT-SOR"
+        - "CRH-ORTHO"
+        - "CRH-HEMATO"
+        - "CRH-PEDIA"
+        - "CRH-NEUROL"
+        - "CRH-NEONAT"
+        - "CRH-NEUROP"
+        - "CRH-EVOL"
+        - "CR-CONS"
+        - "LT-ORDO"
+        - "LT-AUTR"
+        - "BMI"
+        - "LT-SOR"
+        - "PRESC-AUTRE"
+        - "LT-TYPE"
+        - "LT-CRT"
+        - "PRESC-MEDIC" 
+    
+    included_section_types_before:
+        - 'traitement_entree'
+        - 'antecedent'
+        - 'histoire'
+        - 'motif'
+        - 'mode_de_vie'
+        - 'examen_clinique'
+        - "traitement"
+        - "traitement_sortie"
+        
+    #for drug given during hosp of interest
+    included_document_types_during:
+        - "CRH-HOSPI"
+        - "CRH-S"
+        - "CRH-J"
+        - "CRH-CHIR"
+        - "CRH-LT-SOR"
+        - "CRH-ORTHO"
+        - "CRH-HEMATO"
+        - "CRH-PEDIA"
+        - "CRH-NEUROL"
+        - "CRH-NEONAT"
+        - "CRH-NEUROP"
+        - "CRH-EVOL"
+        - "CR-CONS"
+        - "LT-ORDO"
+        - "LT-AUTR"
+        - "BMI"
+        - "LT-SOR"
+        - "PRESC-AUTRE"
+        - "LT-TYPE"
+        - "LT-CRT"
+        - "PRESC-MEDIC" 
+        - "CR-URGE"
+    
+    included_section_types_during:
+        - 'head'
+        - 'tail'
+        - 'evolution'
+        - 'traitement_entree'
+        - 'antecedent'
+        - 'histoire'
+        - 'motif'
+        - 'mode_de_vie'
+        - 'examen_clinique'
+        - "traitement"
+        - "traitement_sortie"
+
+
+
+population_config:
+    update: false
+    #first population selection criterias
+    eligible_criterias:
+        first_inclusion: "2020-02-01 00:00:00 CEST"
+        last_inclusion: "2021-06-15 00:00:00 CEST"
+        #for censuring
+        last_observation: "2021-07-25 00:00:00 CEST"
+        #allow to exclude very short stays
+        min_duration_stay:  2
+        #min days before admission to ICU or discharge
+        min_noicu_stay: 0
+        #max days before admission to ICU or discharge
+        max_noicu_stay: 50000
+        #consider information from previous visit until X days before admission
+        previous_visit_delay: 91
+        #filter admission based on ICD-10 codes
+        included_code:
+            - "U0710"
+        included_visit_source:
+            - "Hosp"
+            - "hospitalisés"
+        #only patients that have been in ICU
+        only_icu: false
+        
+    #finer population selection criterias
+    inclusion_criterias:
+        age_low_limit: 18
+        age_high_limit: 95
+        #minimum number of patients taken by the center
+        centers_limit: 0
+        #allow to consider only patients that have been discharged
+        discharged_only: false
+        #exclude hospitals with missing data mechanism 1: different SI
+        #hospital with more than 30% patient with missing exposure (drugs)
+        excluded_hospital:
+            - 'HOTEL-DIEU DE PARIS'
+            - 'HOSPITALISATION A DOMICILE'
+            - 'GH ARMAND TROUSSEAU-LA ROCHE GUYON'
+            - 'GH CHARLES FOIX-JEAN ROSTAND'
+            - 'GROUPE HOSPITALIER PITIE-LA SALPETRIERE'
+            - 'GH COCHIN SAINT VINCENT DE PAUL'
+            - 'GROUPE HOSPITAL.NECKER ENFANTS MALADES'
+            - 'HOPITAL EMILE ROUX'
+            - 'HOPITAL CORENTIN CELTON'
+            - 'HOPITAL DE BICETRE'
+            - 'GH BROCA-LA ROCHEFOUCAULD-LA COLLEGIALE'
+            - 'GH LARIBOISIERE FERNAND WIDAL'
+            - 'HOPITAL BICHAT'
+            - 'HOPITAL BRETONNEAU'
+            - 'HOPITAL DE LA ROCHE-GUYON'
+            - 'HOPITAL DE VAUGIRARD-GABRIEL PALLEZ'
+            - 'HOPITAL MARITIME'
+            - 'HOPITAL SAN SALVADOUR'
+            - 'Non renseigné'
+            - 'HOPITAL AVICENNE'
+        #target exclusion of patients which ward is not equiped with SI
+        #e.g. defined as x percentile of number of variable types in patients with non zero such variable
+        min_n_bio: 2
+        min_n_drug: 2
+        min_n_pheno: 0
+        min_n_physio: 2
+
+
+analysis_config:
+    preprocess_config:
+        update: false
+        #time to consider subgroup at higher risk
+        icu_window: 2
+        #set below and above value at percentile
+        winsor_at_p: 0.01
+        type_included:
+            - "bio"
+            - "physio"
+            
+        imputation_config:
+            imputation_strategy: "pmm"
+            default_to_zero:
+                - "oxy_simple"
+                - "vm"
+            type_default_to_zero:
+                - "pheno"
+                - "admpheno"
+                - "drug"
+            included_predictors:
+                - "oxy_simple"
+                - "vm"
+                - "bmi"
+            type_included_predictors:
+                - "pheno"
+                - "bio"
+                - "physio"
+            included_imputable:
+                - "bmi"
+            type_included_imputable:
+                - "bio"
+                - "physio"
+            minimum_correlation: 0.1
+            max_iteration: 10
+            m_datasets: 5
+        
+
+                             
+                             
+    drug_threshold: 100
+    icd_threshold: 20
+    
+    #drug evaluted in RCTs or negative controls (e.g. paracetamol)
+    drug_short_list:
+        - H02AB02 
+#         - H02AB09 
+#         - P01BA02 
+#         - L04AC07 
+#         - A11CC05 
+#         - J01FA10 
+#         - J05AR10 
+#         - H02AB04 
+#         - A12AA04
+        - N02BE01
+#         - N02BE51
+        - A03AX12
+        - is_icu_h12
+#         - is_icu_h24
+#         - is_icu_h48
+#         - is_icu_h72
+
+    #previous knowledge
+    knowledge:
+      confusion_factor:
+          H02AB02:
+            - age 
+            - gender 
+            - n_pheno_fromtable 
+            - A0230 
+            - A1805 
+            - A0094 
+            - A0286 
+            - A0248 
+            - physio_2014847489 
+            - physio_2014848656 
+            - physio_2014847825
+            
+      prognosis_factor:
+        - age 
+        - gender 
+        - n_pheno_fromtable 
+        - A0230 
+        - A1805 
+        - A0094 
+        - A0286 
+        - A0248 
+        - physio_2014847489 
+        - physio_2014848656 
+        - physio_2014847825
+          
+        
+        
+    #config for selecting variables for propensity score
+    # space for all exposition
+    was_space: 
+        update: false
+        family: binomial
+        outcome: 
+            - "death_at_28"
+
+        #if modelling survival with Cox models
+        outcome_delay:
+        #var for subgroup analysis
+        grouping_var:
+            - "is_young"
+            
+
+        #estimation method        
+        method: 
+            - "raw" #unajusted
+            - "ra"  #regression adjustment
+            - "matching" #matching based on PS, with nearest neighboor, caliper 0.2, ratio 1:4
+            - "ipw" #inverse probability weighting
+#             - "dr"  #doubly robust
+        #weights considered for IPW 
+        weights:
+            - "ATT" #raw ATT
+            - "ATE" #raw ATE
+#             - "ATE" #optimal stabilized ATE
+#             - "ATT_CBPS" #optimal stabilized ATT
+#             - "ATO"
+        #percentile of population trimming based on PS 
+        trimming:
+            - 0
+            - 5
+            - 30
+
+        #Caliper if matching as ratio of sd of logit of PS
+        logit_sd_caliper:
+            - 0
+            - 2
+            
+        #model selection method
+        adj_set_conf_space:
+            method: 
+                - "lasso" #CV lasso, target confusion factors
+#                 - "kb_progonly" #only known prognosis factors
+#                 - "lasso_large" #CV lasso, target instruments for DR
+#                 - "univariate"
+#                 - "univariate_large"
+#                 - "kb_prog_lasso"
+#                 - "kb_prog_univariate"
+#                 - "stepAIC"
+#                 - "stepAIC_large"
+#                 - "kb_prog_stepAIC"
+#                 - "outcome_lasso" #lasso for outcome & propagate to every exposure
+
+            #deprecated
+            direction:
+                - "outcome_exposition"
+                
+        #default adjustment variables
+        default_adjust:
+            - age
+    
+    # space for short list
+    wide_was_space:
+        update: false
+        family: binomial
+        outcome:
+            - "death_at_28"
+
+        outcome_delay:
+        
+        grouping_var:
+            - "is_young"
+
+        method:
+            - "raw"
+            - "ra"
+            - "matching"
+            - "ipw"
+
+        weights:
+            - "ATT" #optimal stabilized ATE
+#             - "ATT_CBPS"
+            - "ATE"
+
+        trimming:
+            - 0
+            - 5
+            - 30
+            
+
+        logit_sd_caliper:
+            - 0
+            - 2
+            
+            
+        adj_set_conf_space:
+            method:
+                - "kb_progonly"
+                - "lasso"
+
+            direction:
+                - "outcome_exposition"
+                
+        default_adjust:
+            - age
+ 
